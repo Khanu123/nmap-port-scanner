@@ -1,4 +1,3 @@
-@"
 # Nmap Port Scanner (Python)
 
 A Python-based port scanning tool that uses Nmap to identify open ports and running services on a target host. Results are shown in the terminal and exported to JSON and Markdown reports.
