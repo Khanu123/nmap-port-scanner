@@ -62,6 +62,19 @@ Only scan systems you own or have explicit permission to assess. Unauthorized sc
 
 This repo demonstrates Python automation around an industry-standard security tool. The best next improvements would be input validation, safer default scan profiles, and tests around report generation.
 
+## Current Code Improvements
+
+- Added target validation to reject shell-style characters.
+- Added automatic output directory creation for reports.
+- Cleaned the Markdown report disclaimer text.
+- Added unit tests for target validation.
+
+## Testing
+
+```bash
+python -m unittest discover -v
+```
+
 ## Employer Review
 
 | Area | Evidence |

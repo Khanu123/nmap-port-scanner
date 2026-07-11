@@ -1,10 +1,23 @@
 import argparse
 import json
+import re
 from datetime import datetime
+from pathlib import Path
+
 import nmap
 
 
+SAFE_TARGET_PATTERN = re.compile(r"^[A-Za-z0-9_.:-]+$")
+
+
+def validate_target(target: str):
+    if not SAFE_TARGET_PATTERN.fullmatch(target):
+        raise ValueError("Target contains unsupported characters.")
+    return target
+
+
 def run_scan(target: str, args: str):
+    target = validate_target(target)
     nm = nmap.PortScanner()
     print(f"[+] Scanning target: {target}")
     print(f"[+] Using options: {args}\n")
@@ -64,14 +77,17 @@ def run_scan(target: str, args: str):
 
 
 def save_reports(results: dict, out_prefix: str):
+    out_path = Path(out_prefix)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
     # JSON
-    json_path = f"{out_prefix}.json"
+    json_path = f"{out_path}.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
     print(f"[+] Saved JSON report: {json_path}")
 
     # Markdown
-    md_path = f"{out_prefix}.md"
+    md_path = f"{out_path}.md"
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(f"# Port Scan Report\n\n")
         f.write(f"- **Target:** {results['target']}\n")
@@ -93,7 +109,7 @@ def save_reports(results: dict, out_prefix: str):
                 f.write("\n")
 
         f.write("\n---\n")
-        f.write("⚠️ **Disclaimer:** For educational and authorised security testing only.\n")
+        f.write("**Disclaimer:** For educational and authorised security testing only.\n")
 
     print(f"[+] Saved Markdown report: {md_path}")
 
@@ -106,7 +122,10 @@ def main():
     parser.add_argument("--no-save", action="store_true", help="Do not save reports")
     cli = parser.parse_args()
 
-    results = run_scan(cli.target, cli.args)
+    try:
+        results = run_scan(cli.target, cli.args)
+    except ValueError as exc:
+        raise SystemExit(f"Invalid target: {exc}") from exc
 
     if not cli.no_save:
         save_reports(results, cli.out)
